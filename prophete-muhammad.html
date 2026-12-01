@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Prophète Muhammad ﷺ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#ffefdc;--ink:#3b2a20;--line:#e08a3c;--c1:#ffb74d;--c2:#4fc3f7;--c3:#81c784;--c4:#f48fb1;--c5:#ba9bf0;--c6:#ff8a65;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS","Comic Sans MS",sans-serif;font-size:18px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px 12px 48px}
+h1{font-size:1.9rem;text-align:center;margin:8px 0 4px;line-height:1.15}
+.sub{text-align:center;margin:0 0 12px}
+h2{font-size:1.5rem;text-align:center;margin:36px 0 12px}
+.map{position:relative;width:100%;height:560px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map line{stroke:var(--line);stroke-width:4;stroke-dasharray:2 9;stroke-linecap:round}
+.node{position:absolute;transform:translate(-50%,-50%);width:31%;min-height:84px;border:4px solid var(--ink);border-radius:26px;background:var(--col);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;line-height:1.15;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.node .e{font-size:1.9rem;line-height:1}
+.node:active{transform:translate(-50%,-47%);box-shadow:0 2px 0 var(--ink)}
+.node[aria-expanded="true"]{outline:5px solid #fff;box-shadow:0 5px 0 var(--ink),0 0 0 9px var(--col)}
+.node:focus-visible,.ans:focus-visible,.next:focus-visible,.again:focus-visible{outline:5px solid #1a73e8}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30%;aspect-ratio:1;border-radius:50%;background:#ffd54f;border:5px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.05;box-shadow:0 6px 0 var(--ink)}
+.center .e{font-size:2.2rem}.center span:last-child{font-size:1rem}
+.detail{margin-top:8px;background:#fff;border:4px solid var(--ink);border-radius:26px;padding:0 18px;max-height:0;overflow:hidden;opacity:0;transition:max-height .45s ease,opacity .3s,padding .3s}
+.detail.open{max-height:560px;opacity:1;padding:16px 18px}
+.detail h3{margin:0 0 6px;font-size:1.35rem}.detail ul{margin:6px 0 0;padding-left:22px}.detail li{margin:4px 0}
+.morale{margin:28px 0 0;background:#fff3c4;border:4px solid var(--ink);border-radius:26px;padding:14px 18px;text-align:center;font-weight:600}
+.quiz{background:#fff;border:4px solid var(--ink);border-radius:26px;padding:18px}
+.q{font-size:1.25rem;font-weight:600;margin:0 0 12px;text-align:center}
+.prog{text-align:center;font-size:1rem;margin-bottom:6px}
+.answers{display:grid;gap:10px}
+.ans{font:inherit;font-size:1.1rem;font-weight:500;min-height:58px;border:4px solid var(--ink);border-radius:20px;background:#fff3c4;color:var(--ink);padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 var(--ink);text-align:center}
+.ans.ok{background:#a5e6a0}.ans.no{background:#ffb4a8}.ans:disabled{cursor:default}
+.fb{min-height:2.4em;text-align:center;font-weight:600;font-size:1.15rem;margin:12px 0 4px}
+.next,.again{display:block;margin:6px auto 0;font:inherit;font-size:1.15rem;font-weight:600;border:4px solid var(--ink);border-radius:999px;background:var(--c2);color:var(--ink);padding:10px 28px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.result{text-align:center}.stars{font-size:2.6rem;letter-spacing:4px}
+@media (min-width:640px){.map{height:640px}.node{font-size:1.1rem;width:28%}.center{width:26%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>⭐ Le Prophète Muhammad ﷺ</h1>
+  <p class="sub">Touche une bulle pour découvrir !</p>
+  <div class="map" id="map"><svg id="lines" aria-hidden="true"></svg>
+    <div class="center"><span class="e">⭐</span><span>Le Prophète ﷺ</span></div></div>
+  <section class="detail" id="detail" aria-live="polite"></section>
+  <p class="morale">💡 En faisant ce qu’Allah ﷻ demande, comme être gentil et prier, tu auras une belle récompense et tu pourras rencontrer le Prophète ﷺ au Paradis, insha’Allah.</p>
+  <h2>🎯 Le petit quiz</h2>
+  <section class="quiz" id="quiz"></section>
+</main>
+<script>
+var branches=[
+{e:"👤",t:"Qui est-il ?",col:"var(--c1)",x:20,y:12,h:"Muhammad ﷺ est le dernier Messager et Prophète d’Allah ﷻ.",l:["Il y a eu d’autres Prophètes avant lui.","Il est mort il y a très longtemps."]},
+{e:"📢",t:"C’est quoi un Prophète ?",col:"var(--c2)",x:80,y:12,h:"Un homme incroyable choisi par Allah ﷻ !",l:["Allah ﷻ l’envoie pour transmettre Son message.","Il rappelle qu’il n’y a qu’un seul Dieu, Allah ﷻ, et qu’on doit L’adorer.","Certaines personnes ne suivent pas le bon chemin : il les guide."]},
+{e:"📖",t:"Le Coran",col:"var(--c3)",x:15,y:50,h:"Allah ﷻ a envoyé un livre au Prophète ﷺ.",l:["Il est plein d’explications.","Il nous apprend à mener une belle vie sur terre et au Paradis.","Ce livre, c’est le Coran !"]},
+{e:"🌟",t:"Notre exemple",col:"var(--c4)",x:85,y:50,h:"Le meilleur homme qui puisse exister !",l:["Il avait le meilleur comportement.","Il adorait Allah ﷻ.","Il était bon envers tout le monde.","On essaie de lui ressembler au maximum."]},
+{e:"💖",t:"Ne pas l’oublier",col:"var(--c5)",x:20,y:88,h:"Il a tout fait pour nous rapprocher d’Allah ﷻ.",l:["Il veut le bonheur de tous les musulmans.","On pense à lui dans nos douas.","On le remercie souvent.","On pourra le rencontrer au Paradis, insha’Allah !"]},
+{e:"🤲",t:"SallAllahou ‘aleyhi wa salam",col:"var(--c6)",x:80,y:88,h:"« Que la prière et le salut d’Allah ﷻ soient sur lui ».",l:["On le dit chaque fois qu’on entend son nom.","Allah ﷻ prie pour nous dix fois !","Les Anges demandent pardon pour nous.","Allah ﷻ nous récompense à chaque fois."]}
+];
+var Q=[
+{q:"Qui est le dernier Messager et Prophète d’Allah ﷻ ?",a:["Un roi","Muhammad ﷺ","Un voisin"],r:1},
+{q:"Un Prophète, c’est…",a:["Un joueur de foot","Un marchand","Un homme choisi par Allah ﷻ pour transmettre Son message"],r:2},
+{q:"Quel livre Allah ﷻ a-t-il envoyé au Prophète ﷺ ?",a:["Le Coran","Un dictionnaire","Un journal"],r:0},
+{q:"Que dit-on quand on entend le nom du Prophète ﷺ ?",a:["Bonne nuit","Au revoir","SallAllahou ‘aleyhi wa salam"],r:2},
+{q:"Où pourra-t-on rencontrer le Prophète ﷺ, insha’Allah ?",a:["À l’école","Au Paradis","Au marché"],r:1},
+{q:"Quand on prie sur le Prophète ﷺ, Allah ﷻ prie pour nous…",a:["Dix fois","Une seule fois","Jamais"],r:0}
+];
+var map=document.getElementById("map"),lines=document.getElementById("lines"),detail=document.getElementById("detail"),NS="http://www.w3.org/2000/svg",current=-1;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+branches.forEach(function(b,i){
+var ln=document.createElementNS(NS,"line");ln.setAttribute("x1","50%");ln.setAttribute("y1","50%");ln.setAttribute("x2",b.x+"%");ln.setAttribute("y2",b.y+"%");lines.appendChild(ln);
+var n=el("button","node");n.type="button";n.style.setProperty("--col",b.col);n.style.left=b.x+"%";n.style.top=b.y+"%";n.setAttribute("aria-expanded","false");
+n.appendChild(el("span","e",b.e));n.appendChild(el("span","",b.t));
+n.addEventListener("click",function(){show(i,n)});map.appendChild(n)});
+function show(i,btn){
+if(current===i){detail.classList.remove("open");btn.setAttribute("aria-expanded","false");current=-1;return}
+map.querySelectorAll(".node").forEach(function(x){x.setAttribute("aria-expanded","false")});
+btn.setAttribute("aria-expanded","true");var b=branches[i];detail.textContent="";
+var p=el("p","",b.h);p.style.cssText="margin:0;font-weight:600";var ul=el("ul");
+b.l.forEach(function(s){ul.appendChild(el("li","",s))});
+detail.appendChild(el("h3","",b.e+" "+b.t));detail.appendChild(p);detail.appendChild(ul);
+detail.classList.add("open");current=i;
+setTimeout(function(){detail.scrollIntoView({behavior:"smooth",block:"nearest"})},120)}
+var quiz=document.getElementById("quiz"),qi=0,score=0;
+function render(){quiz.textContent="";
+if(qi>=Q.length){var box=el("div","result"),n=score>=5?3:score>=3?2:1;
+box.appendChild(el("div","stars","⭐".repeat(n)));
+box.appendChild(el("p","q",score===Q.length?"Bravo champion ! Tout juste ! 🎉":"Bravo ! "+score+" sur "+Q.length+" ! 👏"));
+var ag=el("button","again","Rejouer");ag.type="button";ag.addEventListener("click",function(){qi=0;score=0;render()});
+box.appendChild(ag);quiz.appendChild(box);return}
+var d=Q[qi];quiz.appendChild(el("div","prog","Question "+(qi+1)+" sur "+Q.length));quiz.appendChild(el("p","q",d.q));
+var wrap=el("div","answers"),fb=el("div","fb"),done=false;fb.setAttribute("aria-live","polite");
+d.a.forEach(function(t,k){var b=el("button","ans",t);b.type="button";
+b.addEventListener("click",function(){if(done)return;done=true;
+wrap.querySelectorAll("button").forEach(function(x){x.disabled=true});
+if(k===d.r){b.classList.add("ok");fb.textContent="Bravo ! 🎉";score++}
+else{b.classList.add("no");wrap.children[d.r].classList.add("ok");fb.textContent="Presque ! Regarde la bonne réponse 💪"}
+var nx=el("button","next",qi===Q.length-1?"Voir mon résultat":"Suivant");nx.type="button";
+nx.addEventListener("click",function(){qi++;render()});quiz.appendChild(nx)});
+wrap.appendChild(b)});
+quiz.appendChild(wrap);quiz.appendChild(fb)}
+render();
+</script>
+</body>
+</html>
